@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Friends Pharmeasy Store</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    
+    <style>
+        /* General Reset */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            /* Using a fallback for Montserrat, which isn't linked, but keeping the original intent */
+            font-family: 'Montserrat', sans-serif;
+        }
+        body {
+            background: linear-gradient(to right, #e2e2e2, #c9d6ff);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* Header with Logo */
+        .header {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 1001;
+        }
+        .header img {
+            width: 60px;
+            height: 60px;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+        .header h1 {
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        /* Cart Icon */
+        #cartIcon {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            cursor: pointer;
+            font-size: 28px;
+            z-index: 1000;
+        }
+        #cartIcon span {
+            background: #6C63FF;
+            color: #fff;
+            border-radius: 50%;
+            padding: 2px 8px;
+            font-size: 14px;
+            vertical-align: top;
+        }
+
+        /* Search Bar */
+        #searchContainer {
+            /* Adjusted margin to account for the new category section */
+            margin: 100px 0 20px;
+            width: 80%;
+            max-width: 600px;
+            display: flex;
+            justify-content: center;
+        }
+        #searchContainer input {
+            width: 100%;
+            padding: 10px 15px;
+            border-radius: 8px;
+            border: none;
+            font-size: 16px;
+            outline: none;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        /* Container for Login/Signup Forms */
+        .container {
+            position: relative;
+            width: 768px;
+            max-width: 100%;
+            min-height: 480px;
+            background: #fff;
+            border-radius: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.35);
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        /* Forms */
+        form {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 50px 40px;
+            height: 100%;
+            background-color: #fff;
+        }
+        form h1 {
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+        form input {
+            width: 100%;
+            padding: 10px 15px;
+            margin: 8px 0;
+            border: none;
+            border-radius: 8px;
+            background-color: #eee;
+            font-size: 14px;
+            outline: none;
+        }
+        form button {
+            margin-top: 20px;
+            padding: 12px;
+            width: 100%;
+            border: none;
+            background: #6C63FF;
+            color: #fff;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        form button:hover {
+            background: #574fd6;
+        }
+
+        .social-icons {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+        }
+        .social-icons a {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            width: 40px;
+            height: 40px;
+            border: 1px solid #ccc;
+            border-radius: 50%;
+            font-size: 20px;
+            color: #555;
+            transition: 0.3s;
+        }
+        .social-icons a:hover {
+            color: #6C63FF;
+        }
+
+        span {
+            font-size: 12px;
+            color: #777;
+            margin-bottom: 10px;
+        }
+        a {
+            font-size: 12px;
+            color: #6C63FF;
+            text-decoration: none;
+            margin-top: 10px;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+
+        /* Form Containers */
+        .form-container {
+            position: absolute;
+            top: 0;
+            height: 100%;
+            width: 50%;
+            transition: all 0.6s ease-in-out;
+        }
+        .sign-in { left: 0; z-index: 2; }
+        .container.active .sign-in { transform: translateX(100%); }
+        .sign-up { left: 0; opacity: 0; z-index: 1; }
+        .container.active .sign-up { transform: translateX(100%); opacity: 1; z-index: 5; }
+
+        /* Toggle Panels */
+        .toggle-container {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 50%;
+            height: 100%;
+            overflow: hidden;
+            border-radius: 150px 0 0 100px;
+            z-index: 1000;
+            transition: all 0.6s ease-in-out;
+        }
+        .container.active .toggle-container { transform: translateX(-100%); border-radius: 0 150px 100px 0; }
+
+        .toggle {
+            background: linear-gradient(to right, #5c6bc0, #512da8);
+            color: #fff;
+            position: relative;
+            left: -100%;
+            width: 200%;
+            height: 100%;
+            transition: all 0.6s ease-in-out;
+        }
+        .container.active .toggle { transform: translateX(50%); }
+
+        .toggle-panel {
+            position: absolute;
+            width: 50%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 0 30px;
+            text-align: center;
+            top: 0;
+        }
+        .toggle-left { transform: translateX(-200%); }
+        .container.active .toggle-left { transform: translateX(0); }
+        .toggle-right { right: 0; transform: translateX(0); }
+        .container.active .toggle-right { transform: translateX(200%); }
+
+        /* Products Display */
+        .product-display {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            margin-bottom: 30px;
+        }
+        .product-display h2 { 
+            margin-bottom: 20px; 
+            font-size: 24px;
+            color: #333;
+        }
+        
+        /* CHANGED: Product Gallery Layout for Row-wise Display */
+        .product-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            width: 100%;
+            max-width: 1200px;
+        }
+        
+        .product-item {
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            padding: 15px;
+            text-align: center;
+            width: 100%; /* Changed to 100% to fill grid cell */
+            min-height: 320px; 
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .product-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.15);
+        }
+        .product-item img {
+            width: 100%;
+            height: 150px; 
+            object-fit: contain; 
+            padding: 5px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            transition: transform 0.3s;
+        }
+        .product-item img:hover {
+            transform: scale(1.05);
+        }
+        .product-name {
+            height: 40px;
+            overflow: hidden;
+            font-weight: 600;
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        .product-price {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        .quantity-control {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 5px;
+        }
+        .quantity-control button {
+            padding: 5px 10px;
+            margin: 0 5px;
+            border: none;
+            background: #6C63FF;
+            color: #fff;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .quantity-control button:hover {
+            background: #574fd6;
+        }
+        .quantity-control span {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        /* Cart Section */
+        .cart-section {
+            display: none;
+            margin-top: 30px;
+            width: 80%;
+            max-width: 700px;
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+        .cart-section h2 { margin-bottom: 15px; }
+        .cart-items { min-height: 50px; margin-bottom: 15px; }
+        .cart-item { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 10px; 
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        .cart-total { font-size: 18px; margin-bottom: 15px; }
+        #checkoutBtn {
+            padding: 12px;
+            width: 100%;
+            background: #6C63FF;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        #checkoutBtn:hover { background: #574fd6; }
+
+        /* Popup Modal */
+        #imageModal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            padding-top: 60px;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.8);
+        }
+        #imageModal img {
+            margin: auto;
+            display: block;
+            max-width: 80%;
+            max-height: 80%;
+            border-radius: 10px;
+        }
+        #imageModal span {
+            position: absolute;
+            top: 30px;
+            right: 50px;
+            color: white;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* Custom styles for smooth scrolling and clean look - CATEGORY MENU */
+        .category-scroll-container::-webkit-scrollbar {
+            height: 4px; /* Make scrollbar very thin */
+        }
+
+        .category-scroll-container::-webkit-scrollbar-thumb {
+            background-color: rgb(79 70 229 / 0.5); /* Indigo-600 with transparency */
+            border-radius: 9999px; /* Fully rounded */
+        }
+        
+        .category-scroll-container::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .category-scroll-container {
+            /* Enable momentum scroll on iOS */
+            -webkit-overflow-scrolling: touch;
+            /* Hide scrollbar on desktop by default, but allow scroll behavior */
+            scrollbar-width: none; /* Firefox */
+        }
+
+        /* Adjust main store content to start below the fixed header/search/category section */
+        .main-store-content {
+            margin-top: 10px; /* Space between category and login form */
+            width: 100%;
+            max-width: 768px; /* Matching the container max-width */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .product-gallery {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+            
+            .product-item {
+                min-height: 280px;
+            }
+            
+            .product-item img {
+                height: 120px;
+            }
+        }
+
+        /* Search Results Message */
+        .search-results-message {
+            margin: 10px 0;
+            font-size: 16px;
+            color: #666;
+            text-align: center;
+        }
+    </style>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif', 'Montserrat'], // Included Montserrat as a preferred font
+                    },
+                },
+            },
+        };
+    </script>
+</head>
+<body class="bg-gray-50 font-sans min-h-screen p-4 sm:p-8">
+
+    <div class="header">
+        <img src="logo.png" alt="Friends Logo">
+        <h1>Friends Pharmeasy Store</h1>
+    </div>
+
+    <div id="cartIcon">
+        <i class="fa-solid fa-cart-shopping"></i>
+        <span id="cartCount">0</span>
+    </div>
+
+    <div id="searchContainer">
+        <input type="text" id="searchInput" placeholder="Search products...">
+    </div>
+
+    <div class="max-w-7xl mx-auto w-full px-4 sm:px-8">
+        <header class="mb-4 mt-2">
+            <h1 class="text-xl font-bold text-gray-800">Shop by Health Concern ⚕️</h1>
+            <p class="text-sm text-gray-500 mt-1">Find Over-The-Counter products for common ailments and wellness.</p>
+        </header>
+
+        <div id="category-menu" class="category-scroll-container flex space-x-4 sm:space-x-6 overflow-x-scroll pb-4">
+            </div>
+
+        <div class="mt-4 pt-4 border-t border-gray-200">
+            <h2 class="text-lg font-semibold text-gray-700">Top Remedies</h2>
+            <p class="text-gray-500 mt-1 text-sm">Sign in to view product categories.</p>
+        </div>
+    </div>
+    <div class="main-store-content">
+        <div class="container" id="container">
+            <div class="form-container sign-up">
+                <form>
+                    <h1>Create Account</h1>
+                    <div class="social-icons">
+                        <a href="https://www.google.com/?zx=1760637056206&no_sw_cr=1" class="icon"><i class="fa-brands fa-google-plus-g"></i></a>
+                        <a href="https://www.facebook.com/" class="icon"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a href="https://github.com/" class="icon"><i class="fa-brands fa-github"></i></a>
+                        <a href="https://www.linkedin.com/login" class="icon"><i class="fa-brands fa-linkedin-in"></i></a>
+                    </div>
+                    <span>or use your email for registration</span>
+                    <input type="text" placeholder="Name" required />
+                    <input type="email" placeholder="Email" required />
+                    <input type="password" placeholder="Password" required />
+                    <button type="button" id="signUpBtn">Sign Up</button>
+                </form>
+            </div>
+
+            <div class="form-container sign-in" id="signinContainer">
+                <form id="signInForm">
+                    <h1>Sign In</h1>
+                    <div class="social-icons">
+                        <a href="https://www.google.com/?zx=1760637056206&no_sw_cr=1" class="icon"><i class="fa-brands fa-google-plus-g"></i></a>
+                        <a href="https://www.facebook.com/" class="icon"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a href="https://github.com/" class="icon"><i class="fa-brands fa-github"></i></a>
+                        <a href="https://www.linkedin.com/login" class="icon"><i class="fa-brands fa-linkedin-in"></i></a>
+                    </div>
+                    <span>or use your email and password</span>
+                    <input type="email" placeholder="Email" required />
+                    <input type="password" placeholder="Password" required />
+                    <a href="#">Forgot Your Password?</a>
+                    <button type="submit">Sign In</button>
+                </form>
+            </div>
+
+            <div class="toggle-container">
+                <div class="toggle">
+                    <div class="toggle-panel toggle-left">
+                        <h1>Welcome Back!</h1>
+                        <p>Enter your personal details to access the store</p>
+                        <button class="hidden" id="login">Sign In</button>
+                    </div>
+                    <div class="toggle-panel toggle-right">
+                        <h1>Hello, Friend!</h1>
+                        <p>Register to buy our certified medical products</p>
+                        <button class="hidden" id="register">Sign Up</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="product-display" id="productDisplay">
+            <h2>Medical Products Store</h2>
+            <div class="search-results-message" id="searchResultsMessage"></div>
+            <div class="product-gallery" id="productGallery">
+                <div class="product-item">
+                    <img src="Ipca Acne.png" alt="Ipca Acne-Uv Advanced Light Protection Spf 50+ Pa++++ Sunscreen Gel 50 Gm">
+                    <p class="product-name">Ipca Acne-Uv Advanced Light Protection Spf 50+ Pa++++ Sunscreen Gel 50 Gm</p>
+                    <p class="product-price">MRP: ₹799</p>
+                    <div class="quantity-control">
+                        <button class="decrease">-</button>
+                        <span class="quantity">0</span>
+                        <button class="increase">+</button>
+                    </div>
+                </div>
+                <div class="product-item">
+                    <img src="Everherb .png" alt="Everherb (By Pharmeasy) Aloe Vera Juice With Pulp - Rejuvenates Skin & Hair - 1 Litre Bottle">
+                    <p class="product-name">Everherb (By Pharmeasy) Aloe Vera Juice With Pulp - Rejuvenates Skin & Hair - 1 Litre Bottle</p>
+                    <p class="product-price">MRP: ₹119</p>
+                    <div class="quantity-control">
+                        <button class="decrease">-</button>
+                        <span class="quantity">0</span>
+                        <button class="increase">+</button>
+                    </div>
+                </div>
+                <div class="product-item">
+                    <img src="Neurobion.png" alt="Neurobion Alfa D Strip Of 10 Tablets">
+                    <p class="product-name">Neurobion Alfa D Strip Of 10 Tablets</p>
+                    <p class="product-price">MRP: ₹166</p>
+                    <div class="quantity-control">
+                        <button class="decrease">-</button>
+                        <span class="quantity">0</span>
+                        <button class="increase">+</button>
+                    </div>
+                </div>
+                <div class="product-item">
+                    <img src="Men'S Diabetic.png" alt="Pharmeasy Men'S Diabetic & Orthopedic Slippers -Ebony- Size Uk 6">
+                    <p class="product-name">Pharmeasy Men'S Diabetic & Orthopedic Slippers -Ebony- Size Uk 6</p>
+                    <p class="product-price">MRP: ₹399</p>
+                    <div class="quantity-control">
+                        <button class="decrease">-</button>
+                        <span class="quantity">0</span>
+                        <button class="increase">+</button>
+                    </div>
+                </div>
+                <div class="product-item">
+                    <img src="Atom.jpg" alt="Atom Protein Powder">
+                    <p class="product-name">Atom Protein Powder</p>
+                    <p class="product-price">MRP: ₹1999</p>
+                    <div class="quantity-control">
+                        <button class="decrease">-</button>
+                        <span class="quantity">0</span>
+                        <button class="increase">+</button>
+                    </div>
+                </div>
+                <div class="product-item">
+                    <img src="Cyrup.webp" alt="Cyrup Syrup">
+                    <p class="product-name">Cyrup Syrup</p>
+                    <p class="product-price">MRP: ₹249</p>
+                    <div class="quantity-control">
+                        <button class="decrease">-</button>
+                        <span class="quantity">0</span>
+                        <button class="increase">+</button>
+                    </div>
+                </div>
+                <div class="product-item">
+                    <img src="kevinanabolic-1800x1800-1--500x500.webp" alt="Anabolic Mass">
+                    <p class="product-name">Anabolic Mass</p>
+                    <p class="product-price">MRP: ₹2999</p>
+                    <div class="quantity-control">
+                        <button class="decrease">-</button>
+                        <span class="quantity">0</span>
+                        <button class="increase">+</button>
+                    </div>
+                </div>
+                <div class="product-item">
+                    <img src="Medicine.png" alt="Paracetamol">
+                    <p class="product-name">Paracetamol</p>
+                    <p class="product-price">MRP: ₹179</p>
+                    <div class="quantity-control">
+                        <button class="decrease">-</button>
+                        <span class="quantity">0</span>
+                        <button class="increase">+</button>
+                    </div>
+                </div>
+                <div class="product-item">
+                    <img src="intramuscular-injection_thumb-1-732x549-1.jpg" alt="Injection">
+                    <p class="product-name">Injection</p>
+                    <p class="product-price">MRP: ₹219</p>
+                    <div class="quantity-control">
+                        <button class="decrease">-</button>
+                        <span class="quantity">0</span>
+                        <button class="increase">+</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="cart-section" id="cartSection">
+            <h2>Shopping Cart</h2>
+            <div class="cart-items" id="cartItems">
+                <p>Your cart is empty</p>
+            </div>
+            <div class="cart-total">
+                <strong>Total: ₹<span id="cartTotal">0</span></strong>
+            </div>
+            <button id="checkoutBtn">Checkout</button>
+        </div>
+    </div>
+    <div id="imageModal">
+        <span id="closeModal">&times;</span>
+        <img id="modalImage" src="" alt="Popup Image">
+    </div>
+
+    <script>
+        // Category Data (From the first HTML snippet)
+        const categories = [
+            { title: "Pain & Fever Relief", color: "bg-red-500", icon: `<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" class="w-10 h-10 text-red-50"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 3h3m-6-3h.01M9 13H7m0 3h3"/></svg>` }, 
+            { title: "Digestive Health", color: "bg-green-500", icon: `<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" class="w-10 h-10 text-green-50"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 13v-2m4 0v2m4 0v-2m6 1h-2.203a5.972 5.972 0 001.516-2.505C21 8.397 19.826 7 18.257 7H5.743C4.174 7 3 8.397 3 10.516c0 1.256.402 2.19 1.516 2.505H3m18 0v7a2 2 0 01-2 2H5a2 2 0 01-2-2v-7m18 0h-2"/></svg>` },
+            { title: "Cold & Flu Care", color: "bg-blue-400", icon: `<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" class="w-10 h-10 text-blue-900"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10l-2 1m0 0l-2-1m2 1v2.5M10 20l-1-9m2-2.5h-2m4 0h-2m-2.5-12a2 2 0 00-2 2v2m2-2h2m-2 0H8.5V4m2 16h3M12 4v16m-4-8h8"/></svg>` },
+            { title: "First Aid & Wound", color: "bg-indigo-600", icon: `<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" class="w-10 h-10 text-indigo-50"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>` },
+            { title: "Vitamins & Minerals", color: "bg-yellow-400", icon: `<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" class="w-10 h-10 text-yellow-900"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>` },
+            { title: "Dermatology & Skin", color: "bg-pink-400", icon: `<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" class="w-10 h-10 text-pink-900"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 0A3.996 3.996 0 0110 5.636L6.464 2.101M18.364 5.636a8.5 8.5 0 00-12.022 0M10 18.364l-3.536-3.536m0 0A3.996 3.996 0 0113.636 18l3.536 3.536M10 18.364a8.5 8.5 0 0012.022 0M6.464 2.101L2.929 5.636m0 0A3.996 3.996 0 012.101 6.464L5.636 10M6.464 2.101a8.5 8.5 0 0112.022 0M2.929 5.636L6.464 9.172m0 0A3.996 3.996 0 006.464 13.636L2.929 17.172M2.929 5.636a8.5 8.5 0 000 12.022M21.071 6.464L17.536 10m0 0A3.996 3.996 0 0017.536 13.636L21.071 17.172M21.071 6.464a8.5 8.5 0 010 12.022"/></svg>` },
+            { title: "Medical Devices", color: "bg-purple-500", icon: `<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" class="w-10 h-10 text-purple-50"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8V4m0 0v16m0-16h4m-4 0H8m8 0h4a2 2 0 012 2v12a2 2 0 01-2 2h-4M8 4H4a2 2 0 00-2 2v12a2 2 0 002 2h4m0-4h8m-4-2v4"/></svg>` },
+            { title: "Eye & Ear Care", color: "bg-teal-400", icon: `<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" class="w-10 h-10 text-teal-900"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.477 0 8.268 2.943 9.542 7-1.274 4.057-5.065 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>` },
+            { title: "Personal Wellness", color: "bg-orange-300", icon: `<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" class="w-10 h-10 text-orange-900"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11c0 3.314-2.686 6-6 6V5c3.314 0 6 2.686 6 6zM12 11c0 3.314 2.686 6 6 6V5c-3.314 0-6 2.686-6 6z"/></svg>` },
+            { title: "Herbal & Naturopathic", color: "bg-lime-400", icon: `<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" class="w-10 h-10 text-lime-900"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.382a3 3 0 00-4.243-4.243L10 9.172V7m-4 6l4 4-4 4m-4-4a3 3 0 010-4.243L14.828 7H17M12 20h9"/></svg>` },
+            { title: "Mother & Baby Care", color: "bg-cyan-300", icon: `<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" class="w-10 h-10 text-cyan-900"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3M9 17v-4m0 0V8m0 0H6m3 0h3m-2-5v5m0 0h5m-5 0H7m4 0v-5m0 0v5m0 0h5m-5 0H7m0 0V5"/></svg>` },
+            { title: "Orthopedic & Support", color: "bg-gray-400", icon: `<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" class="w-10 h-10 text-gray-900"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11H9m3 0h3m-3 0v3m0-3V9m-4-6h8a2 2 0 012 2v14a2 2 0 01-2 2H8a2 2 0 01-2-2V5a2 2 0 012-2z"/></svg>` },
+        ];
+
+        // START: Category Menu Generation Script (From the first HTML snippet)
+        document.addEventListener('DOMContentLoaded', () => {
+            const menu = document.getElementById('category-menu');
+            
+            // Function to populate the category menu
+            function generateCategoryMenu() {
+                categories.forEach(category => {
+                    const itemDiv = document.createElement('a');
+                    itemDiv.href = `#${category.title.toLowerCase().replace(/\s|&/g, '-')}`;
+                    itemDiv.className = 'flex flex-col items-center flex-shrink-0 w-24 sm:w-28 p-1 cursor-pointer group';
+                    
+                    const iconWrapper = document.createElement('div');
+                    iconWrapper.className = `w-16 h-16 sm:w-20 sm:h-20 p-3 rounded-2xl shadow-xl ${category.color} flex items-center justify-center transition-all duration-300 group-hover:scale-105 group-active:scale-95`;
+                    iconWrapper.innerHTML = category.icon;
+
+                    const titleP = document.createElement('p');
+                    titleP.className = 'mt-2 text-xs sm:text-sm text-center font-medium text-gray-600 group-hover:text-gray-900 leading-tight';
+                    titleP.textContent = category.title;
+
+                    itemDiv.appendChild(iconWrapper);
+                    itemDiv.appendChild(titleP);
+                    menu.appendChild(itemDiv);
+                });
+            }
+
+            // Call the function to build the menu
+            generateCategoryMenu();
+
+            // Store Logic (Original script starts here)
+            const container = document.getElementById('container');
+            const registerBtn = document.getElementById('register');
+            const loginBtn = document.getElementById('login');
+            registerBtn?.addEventListener('click', () => container.classList.add("active"));
+            loginBtn?.addEventListener('click', () => container.classList.remove("active"));
+
+            // Sign In
+            const signInForm = document.getElementById('signInForm');
+            const productDisplay = document.getElementById('productDisplay');
+            const cartSection = document.getElementById('cartSection');
+            signInForm.addEventListener('submit', function(e){
+                e.preventDefault();
+                container.style.display = 'none';
+                productDisplay.style.display = 'flex';
+                // Initially hide cart after sign-in, let user click icon to show
+                cartSection.style.display = 'none'; 
+                // Adjusting the product display margin to fill the space
+                productDisplay.style.marginTop = '20px';
+                updateCart();
+            });
+
+            // Cart Logic
+            const cartItems = document.getElementById('cartItems');
+            const cartTotal = document.getElementById('cartTotal');
+            const cartCount = document.getElementById('cartCount');
+
+            function updateCart() {
+                let total = 0;
+                let totalItems = 0;
+                cartItems.innerHTML = '';
+                const products = document.querySelectorAll('.product-item');
+                products.forEach(item => {
+                    const name = item.querySelector('img').alt;
+                    // Improved price extraction to handle the format
+                    const priceText = item.querySelector('.product-price').textContent.replace('MRP: ₹','');
+                    const price = parseInt(priceText) || 0; // Fallback to 0 if parsing fails
+                    const quantity = parseInt(item.querySelector('.quantity').textContent);
+                    if(quantity > 0){
+                        const div = document.createElement('div');
+                        div.classList.add('cart-item');
+                        div.innerHTML = `<p>${name} x ${quantity}</p><p>₹${price * quantity}</p>`;
+                        cartItems.appendChild(div);
+                        total += price * quantity;
+                        totalItems += quantity;
+                    }
+                });
+                if(total === 0) cartItems.innerHTML = '<p>Your cart is empty</p>';
+                cartTotal.textContent = total;
+                cartCount.textContent = totalItems;
+            }
+
+            // Quantity Buttons
+            document.querySelectorAll('.product-item').forEach(item => {
+                const dec = item.querySelector('.decrease');
+                const inc = item.querySelector('.increase');
+                const qty = item.querySelector('.quantity');
+
+                dec.addEventListener('click', () => {
+                    let q = parseInt(qty.textContent);
+                    if(q > 0) q--;
+                    qty.textContent = q;
+                    updateCart();
+                });
+
+                inc.addEventListener('click', () => {
+                    let q = parseInt(qty.textContent);
+                    q++;
+                    qty.textContent = q;
+                    updateCart();
+                });
+                
+                // Image Modal Logic
+                const img = item.querySelector('img');
+                const modal = document.getElementById('imageModal');
+                const modalImage = document.getElementById('modalImage');
+                const closeModal = document.getElementById('closeModal');
+
+                img.addEventListener('click', () => {
+                    modal.style.display = "block";
+                    modalImage.src = img.src;
+                });
+
+                closeModal.addEventListener('click', () => {
+                    modal.style.display = "none";
+                });
+
+                window.addEventListener('click', (event) => {
+                    if (event.target == modal) {
+                        modal.style.display = "none";
+                    }
+                });
+
+            });
+
+            // Checkout
+            document.getElementById('checkoutBtn').addEventListener('click', () => {
+                if(parseInt(cartCount.textContent) > 0){
+                    alert('Checkout Successful! Total: ₹' + cartTotal.textContent);
+                    // Reset quantities after checkout
+                    document.querySelectorAll('.product-item .quantity').forEach(span => {
+                        span.textContent = '0';
+                    });
+                    updateCart();
+                    // Optional: Hide cart section after checkout
+                    document.getElementById('cartSection').style.display = 'none';
+                } else {
+                    alert('Your cart is empty!');
+                }
+            });
+
+            // Toggle cart section
+            document.getElementById('cartIcon').addEventListener('click', () => {
+                // Toggle display between 'flex' (for product list) and 'none'
+                const isProductDisplaying = productDisplay.style.display === 'flex';
+                
+                if (isProductDisplaying) {
+                    // Show cart section and hide product display
+                    productDisplay.style.display = 'none';
+                    cartSection.style.display = 'block';
+                } else if (cartSection.style.display === 'block') {
+                    // Hide cart section and show product display (if signed in)
+                    cartSection.style.display = 'none';
+                    if (container.style.display === 'none') {
+                        productDisplay.style.display = 'flex';
+                    }
+                }
+                updateCart();
+            });
+
+            // Search Functionality
+            const searchInput = document.getElementById('searchInput');
+            const productGallery = document.getElementById('productGallery');
+            const searchResultsMessage = document.getElementById('searchResultsMessage');
+            const allProducts = Array.from(productGallery.querySelectorAll('.product-item'));
+
+            searchInput.addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase().trim();
+                let visibleCount = 0;
+                
+                // Show all products if search is empty
+                if (searchTerm === '') {
+                    allProducts.forEach(product => {
+                        product.style.display = 'flex';
+                    });
+                    searchResultsMessage.textContent = '';
+                    return;
+                }
+                
+                // Filter products based on search term
+                allProducts.forEach(product => {
+                    const productName = product.querySelector('.product-name').textContent.toLowerCase();
+                    const productAlt = product.querySelector('img').alt.toLowerCase();
+                    
+                    if (productName.includes(searchTerm) || productAlt.includes(searchTerm)) {
+                        product.style.display = 'flex';
+                        visibleCount++;
+                    } else {
+                        product.style.display = 'none';
+                    }
+                });
+                
+                // Update search results message
+                if (visibleCount === 0) {
+                    searchResultsMessage.textContent = `No products found for "${searchTerm}"`;
+                } else {
+                    searchResultsMessage.textContent = `Found ${visibleCount} product(s) for "${searchTerm}"`;
+                }
+            });
+        });
+    </script>
+</body>
+</html>
